@@ -7,6 +7,10 @@
   <!-- App Favicon & Home Screen Logo -->
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="রয়েল ট্রেডার্স" />
   <meta name="theme-color" content="#047857" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -621,6 +625,66 @@
           </div>
         </section>
 
+        <!-- ================= TAB 4B: ALL SALES & MEMO HISTORY ================= -->
+        <section id="tab-sales-history" class="tab-section hidden space-y-5 w-full">
+          <!-- Filter Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-bold text-slate-800 text-base">সব বিক্রির মেমো ও তারিখ অনুযায়ী হিসাব</h3>
+                  <span id="sales-history-period-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">সবসময়ের মেমো</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">যেকোনো তারিখ সিলেক্ট করলে ওই দিনের মোট মেমো সংখ্যা, মোট বিক্রি, নগদ আদায়, বাকি ও লাভ দেখতে পাবেন</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-srange="today" class="sales-hist-range-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">আজ</button>
+                <button type="button" data-srange="yesterday" class="sales-hist-range-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">গতকাল</button>
+                <button type="button" data-srange="all" class="sales-hist-range-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white transition">সব মেমো</button>
+                <div class="flex items-center gap-1.5 pl-1">
+                  <label for="sales-history-date-picker" class="text-xs font-bold text-slate-600 whitespace-nowrap">নির্দিষ্ট তারিখ:</label>
+                  <input
+                    id="sales-history-date-picker"
+                    type="date"
+                    class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="sales-history-search"
+                type="text"
+                placeholder="মেমো নং, ক্রেতার নাম, মোবাইল, পণ্যের নাম বা বিক্রেতা খুঁজুন..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+              <select
+                id="sales-history-payment-filter"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              >
+                <option value="সব">সব পেমেন্ট</option>
+                <option value="নগদ">নগদ</option>
+                <option value="বাকি">বাকি</option>
+                <option value="বিকাশ">বিকাশ</option>
+                <option value="নগদ (মোবাইল)">নগদ (মোবাইল)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Summary Cards for Selected Date / Filter -->
+          <div id="sales-history-summary-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 w-full"></div>
+
+          <!-- Complete Filtered Memo List -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <h4 class="font-bold text-slate-800 text-sm">মেমোর তালিকা</h4>
+              <span id="sales-history-list-count" class="text-xs font-semibold text-slate-500">মোট ০টি মেমো</span>
+            </div>
+            <div id="sales-history-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
         <!-- ================= TAB 5: EXPENSES & PROFIT (ADMIN ONLY) ================= -->
         <section id="tab-expenses" class="tab-section hidden space-y-6 w-full">
           <!-- Date Range Filter -->
@@ -820,24 +884,6 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">বিক্রয়মূল্য (৳) *</label>
             <input id="prod-sell-price" type="text" inputmode="decimal" data-num-input="true" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          </div>
-        </div>
-
-        <!-- Pieces Per Bundle (for Tin stored in বান) -->
-        <div id="prod-pieces-per-bundle-wrap" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-          <label class="block text-xs font-bold text-indigo-900 mb-1">প্রতি বানে পিস সংখ্যা (খুচরা পিস বিক্রির জন্য)</label>
-          <input id="prod-pieces-per-bundle" type="number" min="1" step="1" value="10" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600" />
-          <p class="text-[11px] text-indigo-700 mt-1">৬ ফুট = ১২ পিস, ৭ ফুট = ১০ পিস, ৮ ফুট = ৯ পিস, ৯ ফুট = ৮ পিস, ১০ ফুট = ৭ পিস</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div id="prod-cost-price-wrap">
-            <label class="block text-xs font-bold text-slate-600 mb-1">ক্রয়মূল্য (৳) — শুধু মালিক</label>
-            <input id="prod-cost-price" type="number" step="any" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">বিক্রয়মূল্য (৳) *</label>
-            <input id="prod-sell-price" type="number" step="any" min="0" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           </div>
         </div>
 
@@ -1057,6 +1103,8 @@
       invLowStockOnly: false,
       profitRange: "all", // 'today' | 'month' | 'all' | 'custom_month'
       selectedMonth: "", // YYYY-MM format
+      salesHistoryRange: "all", // 'today' | 'yesterday' | 'all' | 'custom_date'
+      salesHistoryDate: "", // YYYY-MM-DD format
       modalProductCat: "সিমেন্ট",
       tinBuilder: { size: "", thick: "", type: "" },
       currentMemoSale: null,
@@ -1160,6 +1208,34 @@
       const d = new Date(getTimestampMs(ts));
       const now = new Date();
       return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    }
+
+    function isYesterday(ts) {
+      const d = new Date(getTimestampMs(ts));
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      return d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate();
+    }
+
+    function isSameLocalDate(ts, yyyyMmDd) {
+      if (!yyyyMmDd || !yyyyMmDd.includes("-")) return true;
+      const [y, m, day] = yyyyMmDd.split("-").map(Number);
+      if (!y || !m || !day) return true;
+      const d = new Date(getTimestampMs(ts));
+      return d.getFullYear() === y && (d.getMonth() + 1) === m && d.getDate() === day;
+    }
+
+    function formatFullDateBn(yyyyMmDd) {
+      if (!yyyyMmDd || !yyyyMmDd.includes("-")) return "";
+      const [y, m, day] = yyyyMmDd.split("-").map(Number);
+      if (!y || !m || !day) return yyyyMmDd;
+      const d = new Date(y, m - 1, day);
+      return d.toLocaleDateString("bn-BD", {
+        weekday: "short",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
     }
 
     function isThisMonth(ts) {
@@ -1502,6 +1578,7 @@
       const items = [
         { id: "dashboard", label: "ড্যাশবোর্ড", short: "ড্যাশবোর্ড", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
         { id: "pos", label: "নতুন বিক্রি", short: "বিক্রি", icon: "M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" },
+        { id: "sales-history", label: "বিক্রির খাতা (সব মেমো)", short: "মেমো", icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
         { id: "inventory", label: "স্টক / পণ্য", short: "স্টক", icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
         { id: "due", label: "বাকির খাতা", short: "বাকি", icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" }
       ];
@@ -1581,6 +1658,7 @@
       renderPosProducts();
       renderCart();
       renderPosRecentSales();
+      renderSalesHistory();
       renderInventory();
       renderDueBook();
       if (state.isAdmin) renderExpenses();
@@ -1636,6 +1714,11 @@
       if (!recent.length) {
         recentEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">এখনো কোনো বিক্রি রেকর্ড হয়নি।</div>`;
         return;
+      }
+      const headerLink = recentEl.previousElementSibling?.querySelector("button");
+      if (headerLink) {
+        headerLink.textContent = "সব মেমো দেখুন →";
+        headerLink.setAttribute("onclick", "window.RT.switchTab('sales-history')");
       }
       recentEl.innerHTML = recent.map((s) => `
         <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
@@ -1999,6 +2082,108 @@
             </div>
           </div>`).join("");
       }
+    }
+
+    function renderSalesHistory() {
+      const searchEl = document.getElementById("sales-history-search");
+      const payFilterEl = document.getElementById("sales-history-payment-filter");
+      if (!searchEl || !payFilterEl) return;
+
+      const q = (searchEl.value || "").trim().toLowerCase();
+      const payFilter = payFilterEl.value || "সব";
+
+      const filtered = state.sales.filter((s) => {
+        if (state.salesHistoryRange === "today" && !isToday(s.createdAt)) return false;
+        if (state.salesHistoryRange === "yesterday" && !isYesterday(s.createdAt)) return false;
+        if (state.salesHistoryRange === "custom_date" && state.salesHistoryDate && !isSameLocalDate(s.createdAt, state.salesHistoryDate)) return false;
+
+        if (payFilter !== "সব") {
+          if (payFilter === "বাকি") {
+            if ((Number(s.due) || 0) <= 0 && s.paymentMethod !== "বাকি") return false;
+          } else if ((s.paymentMethod || "নগদ") !== payFilter) {
+            return false;
+          }
+        }
+
+        if (!q) return true;
+        const itemMatch = Array.isArray(s.items) && s.items.some((it) => (it.name || "").toLowerCase().includes(q));
+        return (
+          itemMatch ||
+          (s.invoiceNo || "").toLowerCase().includes(q) ||
+          (s.customerName || "").toLowerCase().includes(q) ||
+          (s.customerPhone || "").toLowerCase().includes(q) ||
+          (s.sellerName || "").toLowerCase().includes(q)
+        );
+      });
+
+      const badgeEl = document.getElementById("sales-history-period-badge");
+      if (badgeEl) {
+        let label = "সবসময়ের মেমো";
+        if (state.salesHistoryRange === "today") label = "আজকের মেমো";
+        else if (state.salesHistoryRange === "yesterday") label = "গতকালের মেমো";
+        else if (state.salesHistoryRange === "custom_date" && state.salesHistoryDate) label = formatFullDateBn(state.salesHistoryDate);
+        badgeEl.textContent = `${label} — ${toBn(filtered.length)}টি মেমো`;
+      }
+
+      const totalSell = filtered.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+      const totalPaid = filtered.reduce((sum, s) => sum + (Number(s.paid) || 0), 0);
+      const totalDue = filtered.reduce((sum, s) => sum + Math.max(0, Number(s.due) || 0), 0);
+      const totalProfit = filtered.reduce((sum, s) => sum + (Number(s.profit) || 0), 0);
+
+      const cards = [
+        { label: "মোট মেমো সংখ্যা", val: `${toBn(filtered.length)}টি`, cls: "text-slate-900" },
+        { label: "মোট বিক্রি", val: formatTk(totalSell), cls: "text-emerald-700" },
+        { label: "নগদ আদায়", val: formatTk(totalPaid), cls: "text-teal-700" },
+        { label: "মোট বাকি", val: formatTk(totalDue), cls: "text-rose-600" }
+      ];
+      if (state.isAdmin) {
+        cards.push({ label: "মোট লাভ", val: formatTk(totalProfit), cls: totalProfit >= 0 ? "text-indigo-700" : "text-rose-700" });
+      }
+
+      document.getElementById("sales-history-summary-cards").innerHTML = cards.map((c) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">${c.label}</div>
+          <div class="text-lg sm:text-xl font-bold ${c.cls} mt-1">${c.val}</div>
+        </div>`).join("");
+
+      document.getElementById("sales-history-list-count").textContent = `মোট ${toBn(filtered.length)}টি মেমো`;
+
+      const listEl = document.getElementById("sales-history-list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">এই তারিখে বা ফিল্টারে কোনো বিক্রির মেমো পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((s) => {
+        const itemSummary = Array.isArray(s.items) && s.items.length
+          ? s.items.map((it) => `${escapeHtml(it.name)} (${formatQty(it.qty)} ${escapeHtml(it.soldUnit || it.unit || "")})`).join(", ")
+          : "";
+
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900 text-sm">${escapeHtml(s.customerName || "খুচরা ক্রেতা")}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${escapeHtml(s.invoiceNo || "")}</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">${escapeHtml(s.paymentMethod || "নগদ")}</span>
+              </div>
+              <div class="text-xs text-slate-500">
+                ${formatDateTime(s.createdAt)} ${s.customerPhone ? `• মোবাইল: ${escapeHtml(s.customerPhone)}` : ""} ${s.sellerName ? `• বিক্রেতা: ${escapeHtml(s.sellerName)}` : ""}
+              </div>
+              ${itemSummary ? `<div class="text-xs text-slate-600 truncate">${itemSummary}</div>` : ""}
+              <div class="flex flex-wrap gap-3 text-xs pt-0.5">
+                <span>মোট বিল: <strong>${formatTk(s.total)}</strong></span>
+                <span class="text-emerald-700">নগদ জমা: <strong>${formatTk(s.paid)}</strong></span>
+                ${Number(s.due) > 0 ? `<span class="text-rose-600 font-bold">বাকি: ${formatTk(s.due)}</span>` : `<span class="text-emerald-600 font-bold">পরিশোধিত</span>`}
+                ${state.isAdmin ? `<span class="text-indigo-700 font-bold">লাভ: ${formatTk(s.profit || 0)}</span>` : ""}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="window.RT.openMemo('${s.id}')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition">মেমো দেখুন</button>
+              ${state.isAdmin ? `<button type="button" onclick="window.RT.deleteSale('${s.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">ডিলিট</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
     }
 
     function renderExpenses() {
@@ -3090,6 +3275,54 @@
 
     // Due Book Search & Collection
     document.getElementById("due-search").addEventListener("input", renderDueBook);
+
+    // All Sales & Memo History Filters (Date Picker + Quick Buttons + Search)
+    const salesDatePickerEl = document.getElementById("sales-history-date-picker");
+    const resetSalesDatePickerStyle = () => {
+      if (!salesDatePickerEl) return;
+      salesDatePickerEl.className = "px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition";
+    };
+
+    document.querySelectorAll(".sales-hist-range-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.salesHistoryRange = btn.dataset.srange;
+        state.salesHistoryDate = "";
+        if (salesDatePickerEl) salesDatePickerEl.value = "";
+        resetSalesDatePickerStyle();
+        document.querySelectorAll(".sales-hist-range-btn").forEach((b) => {
+          const active = b.dataset.srange === state.salesHistoryRange;
+          b.className = `sales-hist-range-btn px-3.5 py-2 rounded-xl text-xs font-bold transition ${active ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+        });
+        renderSalesHistory();
+      });
+    });
+
+    if (salesDatePickerEl) {
+      salesDatePickerEl.addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (!val) {
+          state.salesHistoryRange = "all";
+          state.salesHistoryDate = "";
+          resetSalesDatePickerStyle();
+          document.querySelectorAll(".sales-hist-range-btn").forEach((b) => {
+            const active = b.dataset.srange === "all";
+            b.className = `sales-hist-range-btn px-3.5 py-2 rounded-xl text-xs font-bold transition ${active ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+          });
+        } else {
+          state.salesHistoryRange = "custom_date";
+          state.salesHistoryDate = val;
+          document.querySelectorAll(".sales-hist-range-btn").forEach((b) => {
+            b.className = "sales-hist-range-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200";
+          });
+          salesDatePickerEl.className = "px-3 py-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-xs font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition";
+        }
+        renderSalesHistory();
+      });
+    }
+
+    document.getElementById("sales-history-search").addEventListener("input", renderSalesHistory);
+    document.getElementById("sales-history-payment-filter").addEventListener("change", renderSalesHistory);
+
     document.getElementById("due-pay-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const saleId = document.getElementById("due-pay-sale-id").value;
@@ -3239,6 +3472,13 @@
       closeConfirm();
       if (typeof cb === "function") cb();
     });
+
+    // Register Service Worker for PWA App Install (GitHub Pages compatible)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
